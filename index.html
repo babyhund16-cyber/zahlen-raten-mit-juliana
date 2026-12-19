@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <title>Zahlenraten</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: #f8fafc;
+      padding: 20px;
+      overflow: hidden;
+
+      /* Heller Grundton + wiederholendes Muster mit kleinen rosa Blümchen */
+      background-color: #fff7f9;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg transform='translate(24 24)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fde047'/%3E%3C/g%3E%3Cg transform='translate(88 30) scale(0.85)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f472b6'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fef08a'/%3E%3C/g%3E%3Cg transform='translate(58 76) scale(0.75)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fde047'/%3E%3C/g%3E%3Cg transform='translate(18 94) scale(0.7)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f472b6'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fef08a'/%3E%3C/g%3E%3Cg transform='translate(100 96) scale(0.9)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fde047'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 120px 120px;
+    }
+
+    /* Rotes Aufleuchten über den ganzen Bildschirm */
+    .rot-blitz {
+      position: fixed;
+      inset: 0;
+      background: rgba(239, 68, 68, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 10;
+    }
+
+    .rot-blitz.aktiv {
+      animation: leuchten 0.7s ease-out;
+    }
+
+    @keyframes leuchten {
+      0% { opacity: 0; }
+      20% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* Blumenkonfetti-Ebene */
+    #konfetti-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 20;
+    }
+
+    .blume {
+      position: fixed;
+      top: -60px;
+      user-select: none;
+      animation: fallen linear forwards;
+    }
+
+    @keyframes fallen {
+      0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(115vh) rotate(720deg);
+        opacity: 0.9;
+      }
+    }
+
+    .karte {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      letter-spacing: -0.02em;
+    }
+
+    .beschreibung {
+      margin: 0 0 22px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .steuerung {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    input[type="number"] {
+      width: 110px;
+      padding: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      color: #f8fafc;
+      background: #020617;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    input[type="number"]:focus {
+      border-color: #38bdf8;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #04131c;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.15s, filter 0.2s;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    #nochmal-btn {
+      display: none;
+      margin: 16px auto 0;
+      background: linear-gradient(135deg, #f472b6, #fb7185);
+      color: #fff;
+    }
+
+    #ergebnis {
+      min-height: 28px;
+      margin: 0;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .hinweis {
+      color: #fbbf24;
+    }
+
+    .treffer {
+      color: #4ade80;
+    }
+
+    .fehler {
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+  <div id="rot-blitz" class="rot-blitz"></div>
+  <div id="konfetti-container"></div>
+
+  <main class="karte">
+    <h1>Zahlenraten (1 bis 100)</h1>
+    <p class="beschreibung">Ich habe mir eine Zahl zwischen 1 und 100 ausgedacht. Rate mal!</p>
+
+    <div class="steuerung">
+      <input id="tipp" type="number" min="1" max="100" />
+      <button onclick="pruefeTipp()">Raten</button>
+    </div>
+
+    <p id="ergebnis"></p>
+    <button id="nochmal-btn" onclick="neuStarten()">Noch einmal spielen</button>
+  </main>
+
+  <script>
+    // Der Computer wählt eine Zufallszahl zwischen 1 und 100
+    let geheimzahl = Math.floor(Math.random() * 100) + 1;
+    const eingabeFeld = document.getElementById("tipp");
+    const ausgabe = document.getElementById("ergebnis");
+    const nochmalBtn = document.getElementById("nochmal-btn");
+    const rotBlitz = document.getElementById("rot-blitz");
+    const konfettiContainer = document.getElementById("konfetti-container");
+
+    // Hört auf die Enter-Taste im Eingabefeld
+    eingabeFeld.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        pruefeTipp();
+      }
+    });
+
+    function bildschirmRotLeuchten() {
+      rotBlitz.classList.remove("aktiv");
+      void rotBlitz.offsetWidth;
+      rotBlitz.classList.add("aktiv");
+    }
+
+    function toeneAbspielen(toene, wellenform, spitzenLautstaerke) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      const ctx = new AudioCtx();
+
+      toene.forEach((ton) => {
+        const oszillator = ctx.createOscillator();
+        const lautstaerke = ctx.createGain();
+
+        oszillator.type = wellenform;
+        oszillator.frequency.setValueAtTime(ton.frequenz, ctx.currentTime + ton.start);
+
+        lautstaerke.gain.setValueAtTime(0.001, ctx.currentTime + ton.start);
+        lautstaerke.gain.exponentialRampToValueAtTime(spitzenLautstaerke, ctx.currentTime + ton.start + 0.02);
+        lautstaerke.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ton.start + ton.dauer);
+
+        oszillator.connect(lautstaerke);
+        lautstaerke.connect(ctx.destination);
+
+        oszillator.start(ctx.currentTime + ton.start);
+        oszillator.stop(ctx.currentTime + ton.start + ton.dauer);
+      });
+    }
+
+    function falschGeraeuschSpielen() {
+      // Zwei tiefe Töne für ein dumpfes "Död-död"
+      toeneAbspielen(
+        [
+          { frequenz: 175, start: 0.0, dauer: 0.16 },
+          { frequenz: 130.81, start: 0.18, dauer: 0.24 }
+        ],
+        "sawtooth",
+        0.18
+      );
+    }
+
+    function siegerGeraeuschSpielen() {
+      // Aufsteigende Fanfare (C5, E5, G5, C6)
+      toeneAbspielen(
+        [
+          { frequenz: 523.25, start: 0.0, dauer: 0.14 },
+          { frequenz: 659.25, start: 0.14, dauer: 0.14 },
+          { frequenz: 783.99, start: 0.28, dauer: 0.14 },
+          { frequenz: 1046.50, start: 0.42, dauer: 0.45 }
+        ],
+        "triangle",
+        0.25
+      );
+    }
+
+    function blumenKonfettiStarten() {
+      const blumen = ["🌸", "🌺", "🌼", "🌷", "💐", "💮"];
+      konfettiContainer.innerHTML = "";
+
+      for (let i = 0; i < 80; i++) {
+        const blume = document.createElement("span");
+        blume.className = "blume";
+        blume.textContent = blumen[Math.floor(Math.random() * blumen.length)];
+
+        blume.style.left = Math.random() * 100 + "vw";
+        blume.style.fontSize = 24 + Math.random() * 34 + "px";
+        blume.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+        blume.style.animationDelay = Math.random() * 0.8 + "s";
+
+        konfettiContainer.appendChild(blume);
+      }
+    }
+
+    function neuStarten() {
+      // Neue Zufallszahl zwischen 1 und 100 ziehen und alles zurücksetzen
+      geheimzahl = Math.floor(Math.random() * 100) + 1;
+      eingabeFeld.value = "";
+      ausgabe.textContent = "";
+      ausgabe.className = "";
+      konfettiContainer.innerHTML = "";
+      nochmalBtn.style.display = "none";
+      eingabeFeld.focus();
+    }
+
+    function pruefeTipp() {
+      const tipp = Number(eingabeFeld.value);
+
+      ausgabe.className = "";
+
+      if (!tipp) {
+        ausgabe.textContent = "Bitte gib zuerst eine Zahl ein!";
+        ausgabe.className = "fehler";
+        bildschirmRotLeuchten();
+        falschGeraeuschSpielen();
+      } else if (tipp === geheimzahl) {
+        ausgabe.textContent = "Richtig! Du hast die Zahl erraten!";
+        ausgabe.className = "treffer";
+        siegerGeraeuschSpielen();
+        blumenKonfettiStarten();
+        nochmalBtn.style.display = "inline-block";
+      } else if (tipp < geheimzahl) {
+        ausgabe.textContent = "Zu niedrig! Versuch es noch einmal.";
+        ausgabe.className = "hinweis";
+        bildschirmRotLeuchten();
+        falschGeraeuschSpielen();
+      } else {
+        ausgabe.textContent = "Zu hoch! Versuch es noch einmal.";
+        ausgabe.className = "hinweis";
+        bildschirmRotLeuchten();
+        falschGeraeuschSpielen();
+      }
+    }
+  </script>
+</body>
+</html>
