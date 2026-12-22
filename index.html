@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Zahlenraten</title>
   <style>
     * {
@@ -10,13 +11,13 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       display: grid;
       place-items: center;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: #f8fafc;
-      padding: 20px;
-      overflow: hidden;
+      padding: 16px;
+      overflow-x: hidden;
 
       /* Heller Grundton + wiederholendes Muster mit kleinen rosa Blümchen */
       background-color: #fff7f9;
@@ -80,21 +81,34 @@
       background: rgba(15, 23, 42, 0.94);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 20px;
-      padding: 28px;
+      padding: 28px 22px;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
       text-align: center;
     }
 
     h1 {
       margin: 0 0 8px;
-      font-size: 1.8rem;
+      font-size: clamp(1.5rem, 6vw, 1.8rem);
       letter-spacing: -0.02em;
     }
 
     .beschreibung {
-      margin: 0 0 22px;
+      margin: 0 0 20px;
       color: #cbd5e1;
       line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    .versuche-badge {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
 
     .steuerung {
@@ -105,9 +119,9 @@
     }
 
     input[type="number"] {
-      width: 110px;
-      padding: 12px;
-      font-size: 1.1rem;
+      width: 150px;
+      padding: 14px 12px;
+      font-size: 1.25rem;
       font-weight: 700;
       text-align: center;
       color: #f8fafc;
@@ -116,6 +130,13 @@
       border-radius: 12px;
       outline: none;
       transition: border-color 0.2s, transform 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
 
     input[type="number"]:focus {
@@ -123,14 +144,15 @@
     }
 
     button {
-      padding: 12px 20px;
-      font-size: 1rem;
+      padding: 14px 22px;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #04131c;
       background: linear-gradient(135deg, #38bdf8, #818cf8);
       border: none;
       border-radius: 12px;
       cursor: pointer;
+      touch-action: manipulation;
       transition: transform 0.15s, filter 0.2s;
     }
 
@@ -145,6 +167,7 @@
 
     #nochmal-btn {
       display: none;
+      width: 100%;
       margin: 16px auto 0;
       background: linear-gradient(135deg, #f472b6, #fb7185);
       color: #fff;
@@ -155,6 +178,7 @@
       margin: 0;
       font-weight: 600;
       font-size: 1rem;
+      line-height: 1.4;
     }
 
     .hinweis {
@@ -168,6 +192,24 @@
     .fehler {
       color: #f87171;
     }
+
+    /* Handy-Optimierung: Untereinander und schön groß zum Tippen */
+    @media (max-width: 480px) {
+      .karte {
+        padding: 24px 18px;
+        border-radius: 18px;
+      }
+
+      .steuerung {
+        flex-direction: column;
+      }
+
+      input[type="number"],
+      .steuerung button {
+        width: 100%;
+        min-height: 52px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -178,8 +220,18 @@
     <h1>Zahlenraten (1 bis 100)</h1>
     <p class="beschreibung">Ich habe mir eine Zahl zwischen 1 und 100 ausgedacht. Rate mal!</p>
 
+    <div id="versuche-anzeige" class="versuche-badge">Versuche: 0</div>
+
     <div class="steuerung">
-      <input id="tipp" type="number" min="1" max="100" />
+      <input
+        id="tipp"
+        type="number"
+        inputmode="numeric"
+        min="1"
+        max="100"
+        placeholder="1–100"
+        autocomplete="off"
+      />
       <button onclick="pruefeTipp()">Raten</button>
     </div>
 
@@ -190,8 +242,11 @@
   <script>
     // Der Computer wählt eine Zufallszahl zwischen 1 und 100
     let geheimzahl = Math.floor(Math.random() * 100) + 1;
+    let versuche = 0;
+
     const eingabeFeld = document.getElementById("tipp");
     const ausgabe = document.getElementById("ergebnis");
+    const versucheAnzeige = document.getElementById("versuche-anzeige");
     const nochmalBtn = document.getElementById("nochmal-btn");
     const rotBlitz = document.getElementById("rot-blitz");
     const konfettiContainer = document.getElementById("konfetti-container");
@@ -235,7 +290,6 @@
     }
 
     function falschGeraeuschSpielen() {
-      // Zwei tiefe Töne für ein dumpfes "Död-död"
       toeneAbspielen(
         [
           { frequenz: 175, start: 0.0, dauer: 0.16 },
@@ -247,7 +301,6 @@
     }
 
     function siegerGeraeuschSpielen() {
-      // Aufsteigende Fanfare (C5, E5, G5, C6)
       toeneAbspielen(
         [
           { frequenz: 523.25, start: 0.0, dauer: 0.14 },
@@ -278,15 +331,20 @@
       }
     }
 
-    function neuStarten() {
-      // Neue Zufallszahl zwischen 1 und 100 ziehen und alles zurücksetzen
-      geheimzahl = Math.floor(Math.random() * 100) + 1;
+    function eingabeZuruecksetzen() {
       eingabeFeld.value = "";
+      eingabeFeld.focus();
+    }
+
+    function neuStarten() {
+      geheimzahl = Math.floor(Math.random() * 100) + 1;
+      versuche = 0;
+      versucheAnzeige.textContent = "Versuche: 0";
       ausgabe.textContent = "";
       ausgabe.className = "";
       konfettiContainer.innerHTML = "";
       nochmalBtn.style.display = "none";
-      eingabeFeld.focus();
+      eingabeZuruecksetzen();
     }
 
     function pruefeTipp() {
@@ -294,27 +352,37 @@
 
       ausgabe.className = "";
 
-      if (!tipp) {
-        ausgabe.textContent = "Bitte gib zuerst eine Zahl ein!";
+      if (!tipp || tipp < 1 || tipp > 100) {
+        ausgabe.textContent = "Bitte gib eine Zahl zwischen 1 und 100 ein!";
         ausgabe.className = "fehler";
         bildschirmRotLeuchten();
         falschGeraeuschSpielen();
-      } else if (tipp === geheimzahl) {
-        ausgabe.textContent = "Richtig! Du hast die Zahl erraten!";
+        eingabeZuruecksetzen();
+        return;
+      }
+
+      versuche++;
+      versucheAnzeige.textContent = `Versuche: ${versuche}`;
+
+      if (tipp === geheimzahl) {
+        const wort = versuche === 1 ? "Versuch" : "Versuchen";
+        ausgabe.textContent = `Richtig! Du hast die Zahl in ${versuche} ${wort} erraten!`;
         ausgabe.className = "treffer";
         siegerGeraeuschSpielen();
         blumenKonfettiStarten();
         nochmalBtn.style.display = "inline-block";
       } else if (tipp < geheimzahl) {
-        ausgabe.textContent = "Zu niedrig! Versuch es noch einmal.";
+        ausgabe.textContent = `${tipp} ist zu niedrig! Versuch es noch einmal.`;
         ausgabe.className = "hinweis";
         bildschirmRotLeuchten();
         falschGeraeuschSpielen();
+        eingabeZuruecksetzen();
       } else {
-        ausgabe.textContent = "Zu hoch! Versuch es noch einmal.";
+        ausgabe.textContent = `${tipp} ist zu hoch! Versuch es noch einmal.`;
         ausgabe.className = "hinweis";
         bildschirmRotLeuchten();
         falschGeraeuschSpielen();
+        eingabeZuruecksetzen();
       }
     }
   </script>
