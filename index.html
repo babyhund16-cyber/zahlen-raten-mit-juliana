@@ -1,390 +1,204 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Zahlenraten</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: #f8fafc;
-      padding: 16px;
-      overflow-x: hidden;
-
-      /* Heller Grundton + wiederholendes Muster mit kleinen rosa Blümchen */
-      background-color: #fff7f9;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg transform='translate(24 24)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fde047'/%3E%3C/g%3E%3Cg transform='translate(88 30) scale(0.85)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f472b6'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fef08a'/%3E%3C/g%3E%3Cg transform='translate(58 76) scale(0.75)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23fbcfe8'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fde047'/%3E%3C/g%3E%3Cg transform='translate(18 94) scale(0.7)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f472b6'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f472b6'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f472b6'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fef08a'/%3E%3C/g%3E%3Cg transform='translate(100 96) scale(0.9)'%3E%3Ccircle cx='0' cy='-7' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-4' cy='6' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='-7' cy='-2' r='5' fill='%23f9a8d4'/%3E%3Ccircle cx='0' cy='0' r='3.5' fill='%23fde047'/%3E%3C/g%3E%3C/svg%3E");
-      background-repeat: repeat;
-      background-size: 120px 120px;
-    }
-
-    /* Rotes Aufleuchten über den ganzen Bildschirm */
-    .rot-blitz {
-      position: fixed;
-      inset: 0;
-      background: rgba(239, 68, 68, 0.55);
-      pointer-events: none;
-      opacity: 0;
-      z-index: 10;
-    }
-
-    .rot-blitz.aktiv {
-      animation: leuchten 0.7s ease-out;
-    }
-
-    @keyframes leuchten {
-      0% { opacity: 0; }
-      20% { opacity: 1; }
-      100% { opacity: 0; }
-    }
-
-    /* Blumenkonfetti-Ebene */
-    #konfetti-container {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 20;
-    }
-
-    .blume {
-      position: fixed;
-      top: -60px;
-      user-select: none;
-      animation: fallen linear forwards;
-    }
-
-    @keyframes fallen {
-      0% {
-        transform: translateY(0) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translateY(115vh) rotate(720deg);
-        opacity: 0.9;
-      }
-    }
-
-    .karte {
-      position: relative;
-      z-index: 5;
-      width: 100%;
-      max-width: 420px;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 20px;
-      padding: 28px 22px;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
-      text-align: center;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: clamp(1.5rem, 6vw, 1.8rem);
-      letter-spacing: -0.02em;
-    }
-
-    .beschreibung {
-      margin: 0 0 20px;
-      color: #cbd5e1;
-      line-height: 1.5;
-      font-size: 0.98rem;
-    }
-
-    .versuche-badge {
-      display: inline-block;
-      margin-bottom: 18px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #bae6fd;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .steuerung {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin-bottom: 18px;
-    }
-
-    input[type="number"] {
-      width: 150px;
-      padding: 14px 12px;
-      font-size: 1.25rem;
-      font-weight: 700;
-      text-align: center;
-      color: #f8fafc;
-      background: #020617;
-      border: 2px solid #334155;
-      border-radius: 12px;
-      outline: none;
-      transition: border-color 0.2s, transform 0.15s;
-      -moz-appearance: textfield;
-    }
-
-    input[type="number"]::-webkit-outer-spin-button,
-    input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    input[type="number"]:focus {
-      border-color: #38bdf8;
-    }
-
-    button {
-      padding: 14px 22px;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #04131c;
-      background: linear-gradient(135deg, #38bdf8, #818cf8);
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: transform 0.15s, filter 0.2s;
-    }
-
-    button:hover {
-      filter: brightness(1.08);
-      transform: translateY(-1px);
-    }
-
-    button:active {
-      transform: translateY(1px);
-    }
-
-    #nochmal-btn {
-      display: none;
-      width: 100%;
-      margin: 16px auto 0;
-      background: linear-gradient(135deg, #f472b6, #fb7185);
-      color: #fff;
-    }
-
-    #ergebnis {
-      min-height: 28px;
-      margin: 0;
-      font-weight: 600;
-      font-size: 1rem;
-      line-height: 1.4;
-    }
-
-    .hinweis {
-      color: #fbbf24;
-    }
-
-    .treffer {
-      color: #4ade80;
-    }
-
-    .fehler {
-      color: #f87171;
-    }
-
-    /* Handy-Optimierung: Untereinander und schön groß zum Tippen */
-    @media (max-width: 480px) {
-      .karte {
-        padding: 24px 18px;
-        border-radius: 18px;
-      }
-
-      .steuerung {
-        flex-direction: column;
-      }
-
-      input[type="number"],
-      .steuerung button {
-        width: 100%;
-        min-height: 52px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zahlenraten (1 bis 1000)</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 16px; overflow-x: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #f8fafc;
+  background: #fff7f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cdefs%3E%3Cg id='b'%3E%3Ccircle cy='-7' r='5'/%3E%3Ccircle cx='7' cy='-2' r='5'/%3E%3Ccircle cx='4' cy='6' r='5'/%3E%3Ccircle cx='-4' cy='6' r='5'/%3E%3Ccircle cx='-7' cy='-2' r='5'/%3E%3Ccircle r='3.5' fill='%23fde047'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23b' x='24' y='24' fill='%23f9a8d4'/%3E%3Cuse href='%23b' x='88' y='30' fill='%23f472b6'/%3E%3Cuse href='%23b' x='58' y='76' fill='%23fbcfe8'/%3E%3Cuse href='%23b' x='18' y='96' fill='%23f472b6'/%3E%3Cuse href='%23b' x='100' y='96' fill='%23f9a8d4'/%3E%3C/svg%3E");
+}
+.karte {
+  position: relative; z-index: 5; width: 100%; max-width: 420px; padding: 28px 22px; text-align: center;
+  background: rgba(15,23,42,.94); border-radius: 20px; box-shadow: 0 20px 50px rgba(15,23,42,.25);
+}
+h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 6vw, 1.8rem); }
+p { line-height: 1.4; }
+.info { color: #cbd5e1; margin: 8px 0; }
+#leben { display: flex; justify-content: center; margin: 8px 0; }
+#leben svg { width: 10%; max-width: 38px; overflow: visible; }
+#leben * { transition: transform 1.2s ease-in, fill 1.5s, stroke 1.5s, opacity .3s; }
+.stiel { fill: none; stroke: #4ade80; stroke-width: 3; stroke-linecap: round; }
+.blatt { fill: #4ade80; transform-origin: 20px 56px; }
+.oben { transform-origin: 20px 48px; }
+.kopf { transform-origin: 20px 28px; }
+.bluete { fill: #f472b6; transform-origin: 20px 28px; }
+.mitte { fill: #fde047; }
+.abfall { fill: #f472b6; opacity: 0; }
+.welk .stiel { stroke: #a18a4a; }
+.welk .blatt { fill: #8a7440; transform: rotate(55deg) scale(.85); }
+.welk .oben { transform: rotate(38deg); }
+.welk .kopf { transform: rotate(95deg); }
+.welk .bluete { fill: #92603a; transform: translateY(3px) scale(.6, .85); }
+.welk .mitte { fill: #5b3a1e; }
+.welk .abfall { fill: #92603a; opacity: 1; transform: translate(6px, 40px) rotate(110deg); }
+.abfall { transform-origin: 28px 28px; }
+#bereich { color: #bae6fd; font-weight: 600; }
+.steuerung { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+input, button { font: inherit; font-weight: 700; border-radius: 12px; padding: 14px; min-height: 52px; }
+input { width: 165px; text-align: center; font-size: 1.25rem; color: #f8fafc; background: #020617; border: 2px solid #334155; }
+input:focus-visible { border-color: #38bdf8; outline: none; }
+button { border: 0; cursor: pointer; color: #04131c; background: linear-gradient(135deg, #38bdf8, #818cf8); }
+button:focus-visible { outline: 3px solid #fde047; }
+button:disabled { opacity: .45; cursor: default; }
+#nochmal { width: 100%; color: #fff; background: #be185d; }
+[hidden] { display: none; }
+#ergebnis { min-height: 28px; font-weight: 600; color: #fbbf24; }
+#ergebnis.treffer { color: #4ade80; }
+#ergebnis.fehler { color: #f87171; }
+#verlauf { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0; list-style: none; max-height: 130px; overflow-y: auto; }
+#verlauf li { padding: 4px 10px; border-radius: 999px; background: #1e293b; font-size: .9rem; }
+.blitz { position: fixed; inset: 0; background: rgba(239,68,68,.45); opacity: 0; pointer-events: none; z-index: 10; }
+.blitz.aktiv { animation: leuchten .7s ease-out; }
+@keyframes leuchten { 20% { opacity: 1; } }
+#konfetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 20; }
+.blume { position: absolute; top: -60px; animation: fallen linear forwards; }
+@keyframes fallen { to { transform: translateY(115vh) rotate(720deg); } }
+@media (max-width: 480px) { input, .steuerung button { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .blitz, #konfetti { display: none; } }
+</style>
 </head>
 <body>
-  <div id="rot-blitz" class="rot-blitz"></div>
-  <div id="konfetti-container"></div>
+<div id="blitz" class="blitz"></div>
+<div id="konfetti"></div>
+<main class="karte">
+  <h1>Zahlenraten (1 bis 1000)</h1>
+  <p class="info">Ich habe mir eine Zahl ausgedacht. Rate mal!</p>
+  <div id="leben" role="img"></div>
+  <p id="bereich"></p>
+  <p class="info" id="stand"></p>
+  <form id="formular" class="steuerung" novalidate>
+    <input id="tipp" type="number" inputmode="numeric" min="1" max="1000" placeholder="1–1000" autocomplete="off" aria-label="Dein Tipp">
+    <button id="raten">Raten</button>
+  </form>
+  <p id="ergebnis" aria-live="polite"></p>
+  <ul id="verlauf" aria-label="Bisherige Tipps"></ul>
+  <button id="nochmal" type="button" hidden>Noch einmal spielen</button>
+</main>
+<script>
+const MAX = 1000;
+const LEBEN = 10;
+const BLUME = `<svg viewBox="0 0 40 70" aria-hidden="true"><path class="stiel" d="M20 68V48"/><path class="blatt" d="M20 56Q9 56 6 46Q18 45 20 56"/><g class="oben"><path class="stiel" d="M20 48V28"/><g class="kopf"><g class="bluete"><ellipse cx="20" cy="20" rx="5.5" ry="9" transform="rotate(0 20 28)"/><ellipse cx="20" cy="20" rx="5.5" ry="9" transform="rotate(72 20 28)"/><ellipse cx="20" cy="20" rx="5.5" ry="9" transform="rotate(144 20 28)"/><ellipse cx="20" cy="20" rx="5.5" ry="9" transform="rotate(216 20 28)"/><ellipse cx="20" cy="20" rx="5.5" ry="9" transform="rotate(288 20 28)"/></g><circle class="mitte" cx="20" cy="28" r="5"/></g></g><ellipse class="abfall" cx="28" cy="28" rx="4" ry="6.5"/></svg>`;
+const $ = id => document.getElementById(id);
+let geheim, versuche, unten, oben, gewonnen, audio;
+let bestwert = null;
+try { bestwert = Number(localStorage.getItem("zahlenraten-best")) || null; } catch {}
 
-  <main class="karte">
-    <h1>Zahlenraten (1 bis 100)</h1>
-    <p class="beschreibung">Ich habe mir eine Zahl zwischen 1 und 100 ausgedacht. Rate mal!</p>
+function anzeigen() {
+  [...$("leben").children].forEach((b, i) => b.classList.toggle("welk", i >= LEBEN - versuche));
+  $("leben").setAttribute("aria-label", `Noch ${LEBEN - versuche} von ${LEBEN} Blumen`);
+  $("bereich").textContent = gewonnen ? `Die Zahl war ${geheim}.` : `Die Zahl liegt zwischen ${unten} und ${oben}.`;
+  $("stand").textContent = `Versuche: ${versuche} von ${LEBEN} | Bestleistung: ${bestwert ?? "noch keine"}`;
+}
 
-    <div id="versuche-anzeige" class="versuche-badge">Versuche: 0</div>
+function melden(text, art = "") {
+  $("ergebnis").textContent = text;
+  $("ergebnis").className = art;
+}
 
-    <div class="steuerung">
-      <input
-        id="tipp"
-        type="number"
-        inputmode="numeric"
-        min="1"
-        max="100"
-        placeholder="1–100"
-        autocomplete="off"
-      />
-      <button onclick="pruefeTipp()">Raten</button>
-    </div>
+function toene(frequenzen, form) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  audio ??= new Ctx();
+  if (audio.state === "suspended") audio.resume();
+  frequenzen.forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.14;
+    o.type = form;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+    o.connect(g).connect(audio.destination);
+    o.start(t);
+    o.stop(t + 0.23);
+  });
+}
 
-    <p id="ergebnis"></p>
-    <button id="nochmal-btn" onclick="neuStarten()">Noch einmal spielen</button>
-  </main>
+function konfetti() {
+  const blumen = ["🌸", "🌺", "🌼", "🌷", "💐", "💮"];
+  for (let i = 0; i < 80; i++) {
+    const b = document.createElement("span");
+    b.className = "blume";
+    b.textContent = blumen[i % blumen.length];
+    b.style.left = Math.random() * 100 + "%";
+    b.style.fontSize = 24 + Math.random() * 34 + "px";
+    b.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+    b.style.animationDelay = Math.random() * 0.8 + "s";
+    $("konfetti").append(b);
+  }
+}
 
-  <script>
-    // Der Computer wählt eine Zufallszahl zwischen 1 und 100
-    let geheimzahl = Math.floor(Math.random() * 100) + 1;
-    let versuche = 0;
+function neuStarten() {
+  geheim = Math.floor(Math.random() * MAX) + 1;
+  versuche = 0; unten = 1; oben = MAX; gewonnen = false;
+  $("verlauf").textContent = "";
+  $("konfetti").textContent = "";
+  $("nochmal").hidden = true;
+  $("tipp").disabled = $("raten").disabled = false;
+  $("tipp").value = "";
+  melden("");
+  $("leben").innerHTML = BLUME.repeat(LEBEN);
+  anzeigen();
+  $("tipp").focus();
+}
 
-    const eingabeFeld = document.getElementById("tipp");
-    const ausgabe = document.getElementById("ergebnis");
-    const versucheAnzeige = document.getElementById("versuche-anzeige");
-    const nochmalBtn = document.getElementById("nochmal-btn");
-    const rotBlitz = document.getElementById("rot-blitz");
-    const konfettiContainer = document.getElementById("konfetti-container");
+$("formular").addEventListener("submit", e => {
+  e.preventDefault();
+  if (gewonnen) return;
+  const tipp = Number($("tipp").value);
+  $("tipp").value = "";
+  $("tipp").focus();
 
-    // Hört auf die Enter-Taste im Eingabefeld
-    eingabeFeld.addEventListener("keydown", function (event) {
-      if (event.key === "Enter") {
-        pruefeTipp();
-      }
-    });
+  if (!Number.isInteger(tipp) || tipp < 1 || tipp > MAX) {
+    melden("Bitte gib eine ganze Zahl von 1 bis 1000 ein.", "fehler");
+    $("blitz").classList.remove("aktiv");
+    void $("blitz").offsetWidth;
+    $("blitz").classList.add("aktiv");
+    toene([175, 131], "sawtooth");
+    return;
+  }
 
-    function bildschirmRotLeuchten() {
-      rotBlitz.classList.remove("aktiv");
-      void rotBlitz.offsetWidth;
-      rotBlitz.classList.add("aktiv");
+  versuche++;
+  const eintrag = document.createElement("li");
+  eintrag.textContent = tipp + (tipp === geheim ? " ✓" : tipp < geheim ? " ↑" : " ↓");
+  $("verlauf").prepend(eintrag);
+
+  if (tipp === geheim) {
+    gewonnen = true;
+    const rekord = bestwert === null || versuche < bestwert;
+    if (rekord) {
+      bestwert = versuche;
+      try { localStorage.setItem("zahlenraten-best", versuche); } catch {}
     }
+    melden(`Richtig! Erraten in ${versuche} ${versuche === 1 ? "Versuch" : "Versuchen"}.${rekord ? " Neue Bestleistung!" : ""}`, "treffer");
+    $("tipp").disabled = $("raten").disabled = true;
+    $("nochmal").hidden = false;
+    $("nochmal").focus();
+    toene([523, 659, 784, 1047], "triangle");
+    konfetti();
+  } else if (versuche === LEBEN) {
+    gewonnen = true;
+    melden(`Alle Blumen sind verwelkt. Die Zahl war ${geheim}.`, "fehler");
+    $("tipp").disabled = $("raten").disabled = true;
+    $("nochmal").hidden = false;
+    $("nochmal").focus();
+    toene([330, 262, 196], "triangle");
+  } else {
+    if (tipp < geheim) unten = Math.max(unten, tipp + 1);
+    else oben = Math.min(oben, tipp - 1);
+    const abstand = Math.abs(tipp - geheim);
+    const waerme = abstand <= 10 ? "🔥 Ganz heiß!" : abstand <= 50 ? "Heiß!" : abstand <= 150 ? "Warm." : "❄️ Kalt.";
+    melden(`${tipp} ist zu ${tipp < geheim ? "niedrig" : "hoch"}. ${waerme}`);
+    toene([tipp < geheim ? 330 : 440], "sine");
+  }
+  anzeigen();
+});
 
-    function toeneAbspielen(toene, wellenform, spitzenLautstaerke) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-
-      const ctx = new AudioCtx();
-
-      toene.forEach((ton) => {
-        const oszillator = ctx.createOscillator();
-        const lautstaerke = ctx.createGain();
-
-        oszillator.type = wellenform;
-        oszillator.frequency.setValueAtTime(ton.frequenz, ctx.currentTime + ton.start);
-
-        lautstaerke.gain.setValueAtTime(0.001, ctx.currentTime + ton.start);
-        lautstaerke.gain.exponentialRampToValueAtTime(spitzenLautstaerke, ctx.currentTime + ton.start + 0.02);
-        lautstaerke.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + ton.start + ton.dauer);
-
-        oszillator.connect(lautstaerke);
-        lautstaerke.connect(ctx.destination);
-
-        oszillator.start(ctx.currentTime + ton.start);
-        oszillator.stop(ctx.currentTime + ton.start + ton.dauer);
-      });
-    }
-
-    function falschGeraeuschSpielen() {
-      toeneAbspielen(
-        [
-          { frequenz: 175, start: 0.0, dauer: 0.16 },
-          { frequenz: 130.81, start: 0.18, dauer: 0.24 }
-        ],
-        "sawtooth",
-        0.18
-      );
-    }
-
-    function siegerGeraeuschSpielen() {
-      toeneAbspielen(
-        [
-          { frequenz: 523.25, start: 0.0, dauer: 0.14 },
-          { frequenz: 659.25, start: 0.14, dauer: 0.14 },
-          { frequenz: 783.99, start: 0.28, dauer: 0.14 },
-          { frequenz: 1046.50, start: 0.42, dauer: 0.45 }
-        ],
-        "triangle",
-        0.25
-      );
-    }
-
-    function blumenKonfettiStarten() {
-      const blumen = ["🌸", "🌺", "🌼", "🌷", "💐", "💮"];
-      konfettiContainer.innerHTML = "";
-
-      for (let i = 0; i < 80; i++) {
-        const blume = document.createElement("span");
-        blume.className = "blume";
-        blume.textContent = blumen[Math.floor(Math.random() * blumen.length)];
-
-        blume.style.left = Math.random() * 100 + "vw";
-        blume.style.fontSize = 24 + Math.random() * 34 + "px";
-        blume.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
-        blume.style.animationDelay = Math.random() * 0.8 + "s";
-
-        konfettiContainer.appendChild(blume);
-      }
-    }
-
-    function eingabeZuruecksetzen() {
-      eingabeFeld.value = "";
-      eingabeFeld.focus();
-    }
-
-    function neuStarten() {
-      geheimzahl = Math.floor(Math.random() * 100) + 1;
-      versuche = 0;
-      versucheAnzeige.textContent = "Versuche: 0";
-      ausgabe.textContent = "";
-      ausgabe.className = "";
-      konfettiContainer.innerHTML = "";
-      nochmalBtn.style.display = "none";
-      eingabeZuruecksetzen();
-    }
-
-    function pruefeTipp() {
-      const tipp = Number(eingabeFeld.value);
-
-      ausgabe.className = "";
-
-      if (!tipp || tipp < 1 || tipp > 100) {
-        ausgabe.textContent = "Bitte gib eine Zahl zwischen 1 und 100 ein!";
-        ausgabe.className = "fehler";
-        bildschirmRotLeuchten();
-        falschGeraeuschSpielen();
-        eingabeZuruecksetzen();
-        return;
-      }
-
-      versuche++;
-      versucheAnzeige.textContent = `Versuche: ${versuche}`;
-
-      if (tipp === geheimzahl) {
-        const wort = versuche === 1 ? "Versuch" : "Versuchen";
-        ausgabe.textContent = `Richtig! Du hast die Zahl in ${versuche} ${wort} erraten!`;
-        ausgabe.className = "treffer";
-        siegerGeraeuschSpielen();
-        blumenKonfettiStarten();
-        nochmalBtn.style.display = "inline-block";
-      } else if (tipp < geheimzahl) {
-        ausgabe.textContent = `${tipp} ist zu niedrig! Versuch es noch einmal.`;
-        ausgabe.className = "hinweis";
-        bildschirmRotLeuchten();
-        falschGeraeuschSpielen();
-        eingabeZuruecksetzen();
-      } else {
-        ausgabe.textContent = `${tipp} ist zu hoch! Versuch es noch einmal.`;
-        ausgabe.className = "hinweis";
-        bildschirmRotLeuchten();
-        falschGeraeuschSpielen();
-        eingabeZuruecksetzen();
-      }
-    }
-  </script>
+$("nochmal").addEventListener("click", neuStarten);
+neuStarten();
+</script>
 </body>
 </html>
